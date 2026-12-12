@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AuthWatch Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div>
+        <h1>AuthWatch</h1>
+        <p class="subtitle">SSH failed-login monitoring &middot; local lab</p>
+      </div>
+      <div class="topbar-meta">
+        <span class="chip {{ 'alerts-on' if 'discord' in alerting.channels else 'sev-none' }}"
+              title="Alert channels (minimum severity: {{ alerting.min_severity }})">
+          Alerts: {{ alerting.channels | join(' + ') }}
+        </span>
+        {% if source.file %}
+          <span class="meta-text">
+            <strong>{{ source.file }}</strong>
+            &middot; {{ source.lines }} lines
+            {% if source.invalid %}&middot; {{ source.invalid }} invalid{% endif %}
+            {% if loaded_at %}&middot; loaded {{ loaded_at }}{% endif %}
+          </span>
+        {% endif %}
+        <form method="post" action="/reload">
+          <button type="submit" class="btn">Reload log</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% if error %}
+      <div class="alert" role="alert">
+        <strong>Could not load the log.</strong> {{ error }}
+        {% if stale %}<br>Showing the last successful load{% if loaded_at %} ({{ loaded_at }}){% endif %}.{% endif %}
+      </div>
+    {% endif %}
+
+    <section class="cards" aria-label="Summary">
+      <article class="card stat">
+        <h2>Failed attempts</h2>
+        <p class="stat-value">{{ d.summary.total_failed }}</p>
+        <p class="stat-note">
+          {% if d.summary.first_event %}{{ d.summary.first_event }} &ndash; {{ d.summary.last_event }} UTC{% else %}No events{% endif %}
+        </p>
+      </article>
+      <article class="card stat">
+        <h2>Open incidents</h2>
+        <p class="stat-value {% if d.summary.open_incidents %}danger{% endif %}">{{ d.summary.open_incidents }}</p>
+        <p class="stat-note">
+          {% set sev = d.summary.incidents_by_severity %}
+          <span class="chip {{ 'sev-high' if sev.HIGH else 'sev-none' }}">{{ sev.HIGH }} high</span>
+          <span class="chip {{ 'sev-medium' if sev.MEDIUM else 'sev-none' }}">{{ sev.MEDIUM }} medium</span>
+          <span class="chip {{ 'sev-low' if sev.LOW else 'sev-none' }}">{{ sev.LOW }} low</span>
+        </p>
+      </article>
+      <article class="card stat">
+        <h2>Source IPs</h2>
+        <p class="stat-value">{{ d.summary.unique_ips }}</p>
+        <p class="stat-note">distinct addresses</p>
+      </article>
+      <article class="card stat">
+        <h2>Usernames tried</h2>
+        <p class="stat-value">{{ d.summary.unique_usernames }}</p>
+        <p class="stat-note">distinct accounts</p>
+      </article>
+    </section>
+
+    <section class="card" aria-labelledby="timeline-h">
+      <h2 id="timeline-h">Failed logins over time</h2>
+      <p class="muted">
+        {% if d.timeline.labels %}Per {{ d.timeline.bucket_minutes }}-minute bucket, UTC{% else %}No data to plot{% endif %}
+      </p>
+      <div class="chart-box">
+        <canvas id="timeline" role="img" aria-label="Bar chart of failed logins over time"></canvas>
+        <p id="chart-fallback" class="muted chart-fallback" hidden>
+          Chart.js could not be loaded (no internet and no local copy). See the README to enable offline charts.
+        </p>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card" aria-labelledby="ips-h">
+        <h2 id="ips-h">Top suspicious IPs</h2>
+        {% if d.top_ips %}
+        <div class="table-scroll">
+        <table>
+          <thead><tr><th>IP address</th><th class="num">Failures</th><th class="num">Users</th><th></th></tr></thead>
+          <tbody>
+          {% for row in d.top_ips %}
+            <tr>
+              <td class="mono">{{ row.ip }}{% if row.flagged %} <span class="chip sev-high">flagged</span>{% endif %}</td>
+              <td class="num">{{ row.failures }}</td>
+              <td class="num">{{ row.usernames }}</td>
+              <td class="bar-cell"><div class="bar"><span data-share="{{ row.share }}"></span></div></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+        {% else %}<p class="empty">No failed logins yet.</p>{% endif %}
+      </section>
+
+      <section class="card" aria-labelledby="users-h">
+        <h2 id="users-h">Targeted usernames</h2>
+        {% if d.targeted_usernames %}
+        <div class="table-scroll">
+        <table>
+          <thead><tr><th>Username</th><th class="num">Failures</th><th class="num">IPs</th><th></th></tr></thead>
+          <tbody>
+          {% for row in d.targeted_usernames %}
+            <tr>
+              <td class="mono">{{ row.username }}{% if row.flagged %} <span class="chip sev-high">flagged</span>{% endif %}</td>
+              <td class="num">{{ row.failures }}</td>
+              <td class="num">{{ row.ips }}</td>
+              <td class="bar-cell"><div class="bar alt"><span data-share="{{ row.share }}"></span></div></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+        {% else %}<p class="empty">No failed logins yet.</p>{% endif %}
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="inc-h">
+      <h2 id="inc-h">Recent incidents</h2>
+      {% if d.recent_incidents %}
+      <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Severity</th><th>Type</th><th>Subject</th><th>Window (UTC)</th><th class="num">Events</th><th>Details</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        {% for i in d.recent_incidents %}
+          <tr>
+            <td>{{ i.id }}</td>
+            <td><span class="chip sev-{{ i.severity | lower }}">{{ i.severity }}</span></td>
+            <td>{{ i.rule_label }}</td>
+            <td class="mono">{{ i.subject }}</td>
+            <td class="nowrap">{{ i.start_display }} &ndash; {{ i.end_display }}</td>
+            <td class="num">{{ i.event_count }}</td>
+            <td>{{ i.summary }}</td>
+            <td><span class="chip status">{{ i.status }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      {% else %}<p class="empty">No incidents detected.</p>{% endif %}
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    Lab data only &middot; Rules: 5+ failures/IP in 5 min &middot; 5+ usernames/IP in 10 min &middot; 5+ failures on one account from 3+ IPs in 10 min
+  </footer>
+
+  <script id="timeline-data" type="application/json">{{ d.timeline | tojson }}</script>
+  <script nonce="{{ csp_nonce }}">
+    (function () {
+      var bars = document.querySelectorAll("[data-share]");
+      for (var i = 0; i < bars.length; i++) {
+        var share = parseInt(bars[i].getAttribute("data-share"), 10);
+        if (share >= 0 && share <= 100) { bars[i].style.width = share + "%"; }
+      }
+      var t = JSON.parse(document.getElementById("timeline-data").textContent);
+      var canvas = document.getElementById("timeline");
+      var fallback = document.getElementById("chart-fallback");
+      if (!t.labels.length) { canvas.hidden = true; return; }
+
+      function draw() {
+        new Chart(canvas, {
+          type: "bar",
+          data: {
+            labels: t.labels,
+            datasets: [{ label: "Failed logins", data: t.values,
+                         backgroundColor: "#2563eb", borderRadius: 4, maxBarThickness: 28 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: "Failed logins" } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+      function fail() { canvas.hidden = true; fallback.hidden = false; }
+      function load(src, onError) {
+        var s = document.createElement("script");
+        s.src = src; s.onload = draw; s.onerror = onError;
+        document.head.appendChild(s);
+      }
+      // Local copy first (works offline), then CDN.
+      load("{{ url_for('static', path='vendor/chart.umd.min.js') }}", function () {
+        load("https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js", fail);
+      });
+    })();
+  </script>
+</body>
+</html>

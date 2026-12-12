@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ status }} &middot; AuthWatch</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div>
+        <h1>AuthWatch</h1>
+        <p class="subtitle">SSH failed-login monitoring &middot; local lab</p>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="card error-card">
+      <p class="error-status">{{ status }}</p>
+      <h2>{{ title }}</h2>
+      <p>{{ message }}</p>
+      {% if reference %}
+        <p class="muted">Reference <span class="mono">{{ reference }}</span> &mdash; search the server log for it.</p>
+      {% endif %}
+      <p><a class="btn" href="/">Back to the dashboard</a></p>
+    </section>
+  </main>
+</body>
+</html>
