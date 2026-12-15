@@ -1,0 +1,32 @@
+Oct 21 08:00:01 lab-server sshd[1001]: Accepted password for alice from 192.0.2.10 port 51000 ssh2
+Oct 21 08:01:12 lab-server CRON[1100]: pam_unix(cron:session): session opened for user root by (uid=0)
+Oct 21 08:02:30 lab-server sshd[1010]: Failed password for alice from 192.0.2.10 port 51022 ssh2
+Oct 21 08:05:00 lab-server sshd[1020]: Failed password for root from 203.0.113.50 port 40001 ssh2
+Oct 21 08:05:20 lab-server sshd[1021]: Failed password for root from 203.0.113.50 port 40002 ssh2
+Oct 21 08:05:41 lab-server sshd[1022]: Failed password for root from 203.0.113.50 port 40003 ssh2
+Oct 21 08:06:02 lab-server sshd[1023]: Failed password for root from 203.0.113.50 port 40004 ssh2
+Oct 21 08:06:30 lab-server sshd[1024]: Failed password for root from 203.0.113.50 port 40005 ssh2
+Oct 21 08:07:15 lab-server sshd[1025]: Failed password for root from 203.0.113.50 port 40006 ssh2
+Oct 21 08:10:00 lab-server sshd[1030]: Invalid user admin from 198.51.100.23 port 52001
+Oct 21 08:10:00 lab-server sshd[1030]: Failed password for invalid user admin from 198.51.100.23 port 52001 ssh2
+Oct 21 08:10:40 lab-server sshd[1031]: Failed password for invalid user test from 198.51.100.23 port 52002 ssh2
+Oct 21 08:11:20 lab-server sshd[1032]: Failed password for invalid user oracle from 198.51.100.23 port 52003 ssh2
+Oct 21 08:12:05 lab-server sshd[1033]: Failed password for invalid user postgres from 198.51.100.23 port 52004 ssh2
+Oct 21 08:12:50 lab-server sshd[1034]: Failed password for invalid user ubuntu from 198.51.100.23 port 52005 ssh2
+Oct 21 08:13:30 lab-server sshd[1035]: Failed password for invalid user guest from 198.51.100.23 port 52006 ssh2
+Oct 21 08:14:00 lab-server sshd[1036]: Connection closed by authenticating user alice 192.0.2.10 port 51030 [preauth]
+Oct 21 08:20:00 lab-server sshd[1040]: Failed password for root from 192.0.2.101 port 41001 ssh2
+Oct 21 08:21:10 lab-server sshd[1041]: Failed password for root from 192.0.2.102 port 41002 ssh2
+Oct 21 08:22:20 lab-server sshd[1042]: Failed publickey for root from 192.0.2.103 port 41003 ssh2
+Oct 21 08:23:30 lab-server sshd[1043]: Failed password for root from 192.0.2.104 port 41004 ssh2
+Oct 21 08:24:40 lab-server sshd[1044]: Failed password for root from 2001:db8::5 port 41005 ssh2
+Oct 21 08:25:00 lab-server sshd[1045]: Failed password for bob from 999.1.1.1 port 41006 ssh2
+Oct 21 08:25:10 lab-server sshd[1046]: Failed password for bob from 192.0.2.77 port 99999 ssh2
+Oct 21 08:25:20 lab-server sshd[1047]: Failed password for bob from 192.0.2.77 port notaport ssh2
+Oct 21 08:26:00 lab-server sshd[1048]: Accepted publickey for bob from 192.0.2.77 port 41010 ssh2
+Oct 21 08:30:00 server sshd[2001]: Failed password for testuser from 198.51.100.99 port 50001 ssh2
+Oct 21 08:30:30 server sshd[2002]: Failed password for testuser from 198.51.100.99 port 50002 ssh2
+Oct 21 08:31:00 server sshd[2003]: Failed password for testuser from 198.51.100.99 port 50003 ssh2
+Oct 21 08:31:30 server sshd[2004]: Failed password for testuser from 198.51.100.99 port 50004 ssh2
+Oct 21 08:32:00 server sshd[2005]: Failed password for testuser from 198.51.100.99 port 50005 ssh2
+
